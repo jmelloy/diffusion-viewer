@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["SQLAlchemy", "psycopg2-binary"]
+# ///
 """
 Migrate data from a SQLite database to the PostgreSQL database.
 

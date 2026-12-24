@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["PyYAML", "python-ulid", "requests", "tqdm"]
+# ///
 
 import logging
 import os

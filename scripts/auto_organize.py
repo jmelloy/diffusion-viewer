@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["numpy", "PyYAML", "scikit-learn", "SQLAlchemy", "sqlmodel"]
+# ///
 """Phased auto-organization CLI: proper nouns → projects → in-project TF-IDF.
 
 Default usage (dry-run, then apply once you like the output):
@@ -37,8 +41,8 @@ from pathlib import Path
 
 # Make the backend modules importable when running from anywhere.
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
-if str(BACKEND_ROOT) not in sys.path:
-    sys.path.insert(0, str(BACKEND_ROOT))
+if str(BACKEND_ROOT / "backend") not in sys.path:
+    sys.path.insert(0, str(BACKEND_ROOT / "backend"))
 
 from sqlmodel import Session, create_engine
 

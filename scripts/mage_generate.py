@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["playwright>=1.40.0"]
+# ///
 """
 Automate image generation on mage.space/advanced using Playwright.
 
@@ -25,8 +29,7 @@ Batch mode reads a markdown file with entries like:
 Each prompt is generated 3x with Flux.2 Dev, then 2x with Z-Image Turbo.
 
 Prerequisites:
-    pip install playwright
-    playwright install webkit
+    uv run --with 'playwright>=1.40.0' playwright install webkit
 
 
 The script uses your existing browser session (persistent context) so you

@@ -1,4 +1,8 @@
 """Add project:clue:scene role to images carrying any room/location tag."""
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 from __future__ import annotations
 
 import argparse

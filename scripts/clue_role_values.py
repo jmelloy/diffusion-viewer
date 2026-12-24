@@ -6,6 +6,10 @@ For each image carrying the bare role tag, look at its standalone tags
 tag for each match. Then delete the bare role tags entirely.
 """
 
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 from __future__ import annotations
 
 import argparse

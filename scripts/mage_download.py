@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["playwright>=1.40.0"]
+# ///
 """
 Download all saved images from mage.space/creations with metadata sidecars.
 
@@ -25,8 +29,7 @@ Output structure:
       manifest.json                    (tracks downloaded UUIDs for resume)
 
 Prerequisites:
-    pip install playwright
-    playwright install webkit
+    Install Google Chrome. Playwright uses the installed Chrome browser.
 """
 
 import argparse
@@ -47,7 +50,7 @@ from playwright.async_api import async_playwright
 print = functools.partial(print, flush=True)
 
 MAGE_URL = "https://www.mage.space/creations"
-USER_DATA_DIR = os.path.expanduser("~/.mage-playwright-profile")
+USER_DATA_DIR = os.path.expanduser("~/.mage-playwright-chrome-profile")
 DEFAULT_OUTPUT = "./mage-archive"
 
 
@@ -641,8 +644,9 @@ async def main():
         manifest["errors"] = []
 
     async with async_playwright() as p:
-        browser = await p.webkit.launch_persistent_context(
+        browser = await p.chromium.launch_persistent_context(
             USER_DATA_DIR,
+            channel="chrome",
             headless=args.headless,
             viewport={"width": 1400, "height": 900},
         )
