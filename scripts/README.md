@@ -4,12 +4,28 @@ Utility scripts for managing, exporting, and downloading AI-generated image meta
 
 ## Setup
 
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run scripts from the repository root. Each script declares its Python dependencies inline; uv installs them in an isolated, cached environment without a manual `pip install`.
+
 ```bash
-pip install -r requirements.txt
-playwright install webkit   # required by mage_generate.py and mage_download.py
+# One-time browser setup for mage_generate.py only
+uv run --with 'playwright>=1.40.0' playwright install webkit
+
+uv run scripts/mage_download.py --help
+uv run scripts/mage_download.py --output ./mage-archive --resume
 ```
 
-Some scripts depend on local library modules (`lib/`) from the photosafe project.
+`mage_download.py` uses installed Google Chrome, so install Chrome before running it; no Playwright browser download is needed. It keeps a separate profile at `~/.mage-playwright-chrome-profile`, so you must log in on the first run. `mage_generate.py` still uses WebKit and its existing profile.
+
+If Playwright later reports a missing WebKit browser after an update, rerun the browser setup command.
+
+Additional requirements that uv cannot supply:
+
+- `convert_to_markdown.py`, `convert_to_sidecar.py`, and `process_*.py` depend on the photosafe project's local `lib/` package, which is not included here. Put its parent directory on `PYTHONPATH` and supply any dependencies it needs with `uv run --with PACKAGE ...`.
+- `moments.py` requires macOS/Apple Silicon and downloads model weights.
+- `walk.py` requires a Python installation with tkinter and a graphical display.
+- Scripts that call Ollama or ExifTool still require those tools to be installed separately.
+
+The shared `requirements.txt` remains available for manual environment setup; uv uses each script's inline dependencies instead.
 
 ## Scripts
 
@@ -17,6 +33,7 @@ Some scripts depend on local library modules (`lib/`) from the photosafe project
 |---|---|
 | `mage_generate.py` | Automate image generation on mage.space/advanced using Playwright. Supports single prompts, batch mode from a markdown file, model/ratio selection, and local download. |
 | `mage_download.py` | Download all saved images from mage.space/creations with JSON sidecar metadata. Supports collection filtering, resume via manifest, and date-organised output. |
+| `mage_download_exports.py` | Download images from one or more saved Mage JSON exports, deduplicate by hash, group identical prompts, and save original metadata without `embedding` beside each image. |
 | `extract_dump.py` | Parse a large Apple Photos dump JSON, extract individual records and organise them by date/GUID under `output/` |
 | `convert_to_xmp.py` | Convert image metadata JSON files to XMP sidecar files (Dublin Core, EXIF, XMP, Photoshop namespaces) |
 | `extract_civit.py` | Fetch generations from the Civitai API (requires `CIVITAI_API_TOKEN`), download images and create XMP sidecars |
@@ -44,20 +61,20 @@ so you can tune the knobs before committing:
 
 ```bash
 # 1. wipe the existing tag graph
-python scripts/auto_organize.py clear --execute
+uv run scripts/auto_organize.py clear --execute
 
 # 2. extract capitalized names/places/brands as flat tags
-python scripts/auto_organize.py proper-nouns --execute
+uv run scripts/auto_organize.py proper-nouns --execute
 
 # 3. group images into projects via proper-noun co-occurrence,
 #    then absorb un-named images by TF-IDF cosine similarity
-python scripts/auto_organize.py cluster --execute
+uv run scripts/auto_organize.py cluster --execute
 
 # 4. add distinctive in-project TF-IDF terms as children of each project
-python scripts/auto_organize.py project-tags --execute
+uv run scripts/auto_organize.py project-tags --execute
 
 # or run all four in one go (still dry-run unless --execute)
-python scripts/auto_organize.py all --execute
+uv run scripts/auto_organize.py all --execute
 ```
 
 Common knobs to tweak when proposals look off:
@@ -72,18 +89,38 @@ Common knobs to tweak when proposals look off:
 | `--top-n-per-project` / `--top-n-per-image` | caps on distinctive terms per project / per image |
 | `--db PATH` | run against a specific SQLite file (otherwise honors `$DATABASE_URL`) |
 
+## Download saved Mage exports
+
+```bash
+uv run scripts/mage_download_exports.py export-1.json export-2.json \
+  --output ./mage-archive
+
+# Reuse previously reviewed topic folders
+uv run scripts/mage_download_exports.py export-1.json export-2.json \
+  --output ./mage-archive --groups ./mage-archive/groups.json
+```
+
+`--groups` reuses topic folders from an existing `groups.json`. The output
+archive's own `groups.json` is reused automatically when present, and partial
+reruns preserve previous prompt groups and image hashes. Without a catalog,
+images go into folders keyed by their exact prompt; the script does not infer topics. Videos are skipped. Existing images are verified and reused;
+conflicting sidecars are not overwritten. Source exports are never modified.
+The output `groups.json` lists every prompt and its folder. No browser is required.
+
+Tests: `uv run --with pillow --with requests python -m unittest discover -s scripts/tests`
+
 ## Usage
 
 ```bash
 # Generate a single image
-python scripts/mage_generate.py "a cozy cabin at sunset"
+uv run scripts/mage_generate.py "a cozy cabin at sunset"
 
 # Batch-generate from a markdown prompt file
-python scripts/mage_generate.py --batch room-prompts.md --output ./images
+uv run scripts/mage_generate.py --batch room-prompts.md --output ./images
 
 # Download all saved mage.space creations
-python scripts/mage_download.py --output ./mage-archive --resume
+uv run scripts/mage_download.py --output ./mage-archive --resume
 
 # Download a specific collection
-python scripts/mage_download.py --collection "Diffusion" --output ./diffusion-archive
+uv run scripts/mage_download.py --collection "Diffusion" --output ./diffusion-archive
 ```

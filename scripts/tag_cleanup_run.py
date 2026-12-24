@@ -7,6 +7,10 @@ candidates file is documentation; the names are baked in here).
 
 Dry-run by default. Pass --execute to actually delete.
 """
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 from __future__ import annotations
 
 import argparse

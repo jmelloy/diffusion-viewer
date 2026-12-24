@@ -4,6 +4,10 @@ real Clue roles: suspect, weapon, room.
 clue mansion and grand staircase don't fit any of the three — they stay
 as standalone tags and land in the project's "(no role)" bucket.
 """
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 from __future__ import annotations
 
 import argparse

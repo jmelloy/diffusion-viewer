@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["requests", "tqdm"]
+# ///
 """
 Walk a directory of AI-generated images, extract metadata via the appropriate
 format-specific processor (Mage, ComfyUI, Civitai, Invoke, Leonardo, ...) and

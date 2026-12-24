@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pillow"]
+# ///
 import sys
 import os
 from PIL import Image, ImageTk, UnidentifiedImageError

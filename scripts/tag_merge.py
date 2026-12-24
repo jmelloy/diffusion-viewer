@@ -6,6 +6,10 @@ to the canonical, then delete the sources.
 
 Dry-run by default. Pass --execute to apply.
 """
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 from __future__ import annotations
 
 import argparse
